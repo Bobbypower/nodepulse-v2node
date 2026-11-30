@@ -28,7 +28,7 @@ index e8a2fda..ffc9642 100644
  
 +func applyLocalEndpointOverride(config *conf.NodeConfig, info *panel.NodeInfo) {
 +	if config == nil || info == nil || info.Common == nil {
-+		return
++		panic("local endpoint override requires complete node configuration and panel node information")
 +	}
 +	if config.ListenIP != "" {
 +		info.Common.ListenIP = config.ListenIP

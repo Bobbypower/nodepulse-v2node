@@ -1,8 +1,8 @@
 name: Build NodePulse v2node
 
 env:
-  V2NODE_REF: cf513e1f0ba5f22eef6b40e65c22e3e9856d86b2
-  XRAY_CORE_REF: e087e74a1bf25b46f2776d1a3b53a68f6018d654
+  V2NODE_REF: 5c2360f95db39f61271e701eabdee200ba8075ea
+  XRAY_CORE_REF: 0061c59f331ae5743f01bf0e2c89571ba5e4b027
 
 on:
   workflow_dispatch:
@@ -76,7 +76,9 @@ jobs:
           GOEXPERIMENT: jsonv2
         run: |
           set -euo pipefail
-          go mod edit -replace github.com/xtls/xray-core=../xray-core
+          xray_ver="$(go list -m -f '{{.Version}}' github.com/xtls/xray-core)"
+          go mod edit -dropreplace="github.com/xtls/xray-core@${xray_ver}" -replace="github.com/xtls/xray-core=../xray-core"
+          go list -m github.com/xtls/xray-core | grep -F '../xray-core'
           upstream_sha="$(git rev-parse --short HEAD)"
           patch_sha="$(git -C ../nodepulse-v2node rev-parse --short HEAD)"
           version="nodepulse-${upstream_sha}-${patch_sha}"
@@ -94,7 +96,7 @@ jobs:
   release:
     name: rolling-release
     needs: build
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout NodePulse patch repo
